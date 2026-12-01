@@ -21,13 +21,13 @@ input,textarea{font-size:17px;width:100%;padding:10px;border:1.5px solid #b9c3cf
 .task{font-size:14px;margin:4px 0 8px}
 .lbl{font-size:13px;color:#555;margin:8px 0 3px}
 .c3{font-size:24px;font-weight:800;text-align:center;border:2.5px solid #111}
-.opts{display:flex;gap:6px}.opts button{flex:1;padding:11px 4px;border:1.5px solid #b9c3cf;background:#fff;border-radius:8px;font-size:15px;font-weight:600}
+.opts{display:flex;gap:6px}.opts{flex-wrap:wrap}.opts button{flex:1 1 22%;padding:11px 2px;border:1.5px solid #b9c3cf;background:#fff;border-radius:8px;font-size:15px;font-weight:600}
 .opts button.on{background:#1F3A5F;color:#fff;border-color:#1F3A5F}
 .row2{display:flex;gap:6px}.row2 input{font-size:15px}
 footer{position:sticky;bottom:0;background:#fff;padding:10px;display:flex;gap:8px;box-shadow:0 -2px 6px #0002}
 footer button{flex:1;padding:14px;border:0;border-radius:10px;font-size:16px;font-weight:700}
 .send{background:#16a34a;color:#fff}.copy{background:#d6deea}
-.ok{color:#16a34a;font-weight:700;font-size:13px;margin-left:auto}
+.xb{border-top:2px dashed #b9c3cf;padding:12px;background:#fafbfd}.xr{display:flex;gap:5px;margin-bottom:6px}.xr input{font-size:15px;padding:8px}.xr input{min-width:0;flex:1.3}.xr .xc{flex:1}.xdel{border:0;background:#fee2e2;color:#991b1b;border-radius:8px;padding:0 10px;font-weight:700}.xadd{width:100%;padding:11px;border:1.5px dashed #1F3A5F;background:#fff;color:#1F3A5F;border-radius:8px;font-weight:700;font-size:15px}.ok{color:#16a34a;font-weight:700;font-size:13px;margin-left:auto}
 </style></head><body>
 <header><h1>3.er CONTEO · Producto terminado</h1><div class="sub">Inventario general 27/11/2026 · <span id="prog">0 de 63</span></div><div class="bar"><i id="pb"></i></div></header>
 <div class="who"><b>Datos de quien cuenta</b>
@@ -54,20 +54,31 @@ e.innerHTML=`<div class="top"><span class="num">${String(i.n).padStart(2,'0')}</
 <div class="ab"><div>1.er (A)<b>${fmt(i.a)}</b></div><div>2.º (B)<b>${fmt(i.b)}</b></div></div>
 <div class="task">${esc(i.task)}</div>
 <div class="lbl">3.er CONTEO (C)</div><input class="c3" type="number" inputmode="numeric" min="0" value="${s.c??''}" data-n="${i.n}" data-k="c">
-<div class="lbl">¿Cuál era correcto?</div><div class="opts">${['A','B','Ninguno'].map(o=>`<button data-n="${i.n}" data-o="${o}" class="${s.k==o?'on':''}">${o}</button>`).join('')}</div>
+<div class="lbl">¿Cuál era correcto? <span style="color:#888">(«No existe» = el lote no está en el almacén)</span></div><div class="opts">${['A','B','Ninguno','No existe'].map(o=>`<button data-n="${i.n}" data-o="${o}" class="${s.k==o?'on':''}">${o}</button>`).join('')}</div>
 <div class="lbl">Lote / FV correcto (solo si es distinto)</div><div class="row2"><input placeholder="Lote" value="${esc(s.l)}" data-n="${i.n}" data-k="l"><input placeholder="FV dd/mm/aa" value="${esc(s.f)}" data-n="${i.n}" data-k="f"></div>
 <div class="lbl">Comentario</div><input placeholder="Opcional" value="${esc(s.o)}" data-n="${i.n}" data-k="o">`;
-d.appendChild(e)});L.appendChild(d)})}
-document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.n){(S[t.dataset.n]=S[t.dataset.n]||{})[t.dataset.k]=t.value;save();mark(t.dataset.n)}else if(t.id.startsWith('w_')){S[t.id]=t.value;save()}});
-document.addEventListener('click',ev=>{const t=ev.target;if(t.dataset.o){const n=t.dataset.n;(S[n]=S[n]||{}).k=t.dataset.o;save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));mark(n)}
-if(t.dataset.f){F=t.dataset.f;document.querySelectorAll('.filt button').forEach(b=>b.classList.toggle('on',b===t));render()}});
+d.appendChild(e)});
+const ex=(S.x||{})[g.code]||[];const xb=document.createElement('div');xb.className='xb';
+xb.innerHTML=`<div class="lbl" style="font-weight:700;color:#1F3A5F">¿Encontraste un lote de este producto que NO está en la lista?</div>${ex.map((x,k)=>`<div class="xr"><input placeholder="Lote" value="${esc(x.l)}" data-x="${g.code}" data-i="${k}" data-k="l"><input placeholder="FV dd/mm/aa" value="${esc(x.f)}" data-x="${g.code}" data-i="${k}" data-k="f"><input class="xc" type="number" inputmode="numeric" placeholder="Cant." value="${esc(x.c)}" data-x="${g.code}" data-i="${k}" data-k="c"><button class="xdel" data-xd="${g.code}" data-i="${k}">✕</button></div>`).join('')}<button class="xadd" data-xa="${g.code}">+ Agregar lote encontrado</button>
+<div class="lbl">Comentario del producto (ej.: producto equivocado, está en otra ubicación)</div><input placeholder="Opcional" value="${esc((S.p||{})[g.code])}" data-p="${g.code}">`;
+d.appendChild(xb);L.appendChild(d)})}
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.x){S.x=S.x||{};S.x[t.dataset.x][+t.dataset.i][t.dataset.k]=t.value;save();return}if(t.dataset.p){(S.p=S.p||{})[t.dataset.p]=t.value;save();return}if(t.dataset.n){(S[t.dataset.n]=S[t.dataset.n]||{})[t.dataset.k]=t.value;save();mark(t.dataset.n)}else if(t.id.startsWith('w_')){S[t.id]=t.value;save()}});
+document.addEventListener('click',ev=>{const t=ev.target;if(t.dataset.o){const n=t.dataset.n;(S[n]=S[n]||{}).k=t.dataset.o;if(t.dataset.o=='No existe'){S[n].c='0';const ci=document.querySelector(`#it${n} .c3`);if(ci)ci.value='0'}save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));mark(n)}
+if(t.dataset.xa){S.x=S.x||{};(S.x[t.dataset.xa]=S.x[t.dataset.xa]||[]).push({l:'',f:'',c:''});save();render();return}if(t.dataset.xd){if(confirm('¿Borrar este lote agregado?')){S.x[t.dataset.xd].splice(+t.dataset.i,1);save();render()}return}if(t.dataset.f){F=t.dataset.f;document.querySelectorAll('.filt button').forEach(b=>b.classList.toggle('on',b===t));render()}});
 function mark(n){const e=document.getElementById('it'+n);if(!e)return;e.classList.toggle('done',!!isDone(n));const ok=e.querySelector('.ok');if(isDone(n)&&!ok)e.querySelector('.top').insertAdjacentHTML('beforeend','<span class="ok">✔ listo</span>');if(!isDone(n)&&ok)ok.remove()}
 function prog(){const t=G.reduce((a,g)=>a+g.items.length,0);const d=G.reduce((a,g)=>a+g.items.filter(i=>isDone(i.n)).length,0);document.getElementById('prog').textContent=`${d} de ${t} listos`;document.getElementById('pb').style.width=(100*d/t)+'%'}
-function texto(){let t=`3ER CONTEO PT · CL3-PT\nContó: ${S.w_c||'-'} · Verificó: ${S.w_v||'-'}\nFecha: ${new Date().toLocaleString('es-PE')}\nN|Código|Lote|C|Correcto|Lote correcto|FV correcta|Comentario\n`;let p=[];
-G.forEach(g=>g.items.forEach(i=>{const s=S[i.n]||{};if(isDone(i.n)||s.c||s.l||s.f||s.o)t+=`${String(i.n).padStart(2,'0')}|${g.code}|${i.lot}|${s.c??''}|${s.k||''}|${s.l||''}|${s.f||''}|${s.o||''}\n`;if(!isDone(i.n))p.push(String(i.n).padStart(2,'0'))}));
-if(p.length)t+=`\nPENDIENTES (${p.length}): ${p.join(', ')}`;return t}
+function texto(){const tot=G.reduce((a,g)=>a+g.items.length,0);let L=[],p=[],nl=[],cm=[];
+G.forEach(g=>{g.items.forEach(i=>{const s=S[i.n]||{};const nn=String(i.n).padStart(2,'0');
+ if(isDone(i.n)||s.c||s.l||s.f||s.o){let r=`#${nn} ${g.code} LOTE ${i.lot} | 3ER=${s.c===undefined||s.c===''?'?':s.c} | CORRECTO=${s.k||'?'}`;if(s.l)r+=` | LOTE_REAL=${s.l}`;if(s.f)r+=` | FV_REAL=${s.f}`;if(s.o)r+=` | NOTA=${s.o}`;L.push(r)}
+ if(!isDone(i.n))p.push(nn)});
+ ((S.x||{})[g.code]||[]).forEach(x=>{if(x.l||x.c)nl.push(`+ ${g.code} LOTE ${x.l||'?'} | FV=${x.f||'?'} | CANT=${x.c||'?'}`)});
+ const c=(S.p||{})[g.code];if(c)cm.push(`* ${g.code}: ${c}`)});
+let t=`=== 3ER CONTEO PT · CL3-PT v3 ===\nContó: ${S.w_c||'-'} | Verificó: ${S.w_v||'-'}\nEnviado: ${new Date().toLocaleString('es-PE')}\nListos: ${tot-p.length} de ${tot}\n\n--- LOTES DE LA LISTA ---\n`+(L.join('\n')||'(ninguno)');
+t+=`\n\n--- LOTES NUEVOS (no estaban en la lista) ---\n`+(nl.join('\n')||'(ninguno)');
+t+=`\n\n--- COMENTARIOS POR PRODUCTO ---\n`+(cm.join('\n')||'(ninguno)');
+t+=`\n\n--- PENDIENTES (${p.length}) ---\n`+(p.join(', ')||'ninguno')+`\n=== FIN ===`;return t}
+document.getElementById('bsend').onclick=()=>{const t=texto();if(!S.w_c){alert('Escribe tu nombre en «Contó» antes de enviar.');return}location.href='https://wa.me/?text='+encodeURIComponent(t)};
 document.getElementById('bcopy').onclick=()=>{const t=texto();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Copiado. Pégalo en WhatsApp o correo.'),()=>prompt('Copia este texto:',t))};
-document.getElementById('bsend').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(texto())};
 document.getElementById('w_c').value=S.w_c||'';document.getElementById('w_v').value=S.w_v||'';
 render();prog();
 </script></body></html>
